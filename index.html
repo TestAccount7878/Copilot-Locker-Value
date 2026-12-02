@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Locker Value">
+<meta name="theme-color" content="#0a1640">
+<title>Locker Value</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-main">LOCKER</span><span class="brand-sub">VALUE</span></div>
+    <div class="topstats">
+      <div class="pill" id="topVb"><i class="vb"></i><span>0</span></div>
+    </div>
+  </header>
+
+  <main id="views">
+    <!-- LOCKER -->
+    <section class="view active" id="view-locker">
+      <div class="hud-card hero">
+        <div class="hero-label">TOTAL LOCKER VALUE</div>
+        <div class="hero-vb"><i class="vb big"></i><span id="heroVb">0</span></div>
+        <div class="hero-usd" id="heroUsd">$0.00</div>
+        <div class="hero-sub" id="heroSub">Add items to start tracking</div>
+        <div class="hero-grid">
+          <div><b id="heroCount">0</b><span>ITEMS</span></div>
+          <div><b id="heroBuy">$0</b><span>COST TO BUY TODAY</span></div>
+          <div><b id="heroNon">0</b><span>NON-SHOP ITEMS</span></div>
+        </div>
+        <svg id="spark" class="spark" viewBox="0 0 300 50" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="toolbar">
+        <input id="lockerSearch" type="search" placeholder="Search your locker…" autocomplete="off">
+        <select id="lockerSort">
+          <option value="value">Value ↓</option>
+          <option value="rarity">Rarity</option>
+          <option value="name">Name</option>
+          <option value="type">Type</option>
+        </select>
+      </div>
+      <div class="chips" id="lockerChips"></div>
+      <div class="grid" id="lockerGrid"></div>
+      <div class="empty" id="lockerEmpty">
+        <div class="empty-title">YOUR LOCKER IS EMPTY</div>
+        <p>Head to <b>ADD</b> and tap items you own, or paste a list in <b>SETTINGS → BULK ADD</b>.</p>
+        <button class="btn yellow" type="button" data-goto="add">ADD ITEMS</button>
+      </div>
+      <div class="sentinel" id="lockerSentinel"></div>
+    </section>
+
+    <!-- ADD / CATALOG -->
+    <section class="view" id="view-add">
+      <div class="toolbar">
+        <input id="catSearch" type="search" placeholder="Search every cosmetic…" autocomplete="off">
+        <select id="catSort">
+          <option value="new">Newest</option>
+          <option value="name">Name</option>
+          <option value="value">Value ↓</option>
+          <option value="rarity">Rarity</option>
+        </select>
+      </div>
+      <div class="chips" id="catChips"></div>
+      <div class="seg" id="catOwnedSeg">
+        <button type="button" data-v="all" class="on">ALL</button>
+        <button type="button" data-v="no">NOT OWNED</button>
+        <button type="button" data-v="yes">OWNED</button>
+      </div>
+      <div class="hint">Tap an item to add/remove it. Tap <b>i</b> for details and “own whole set”.</div>
+      <div class="grid" id="catGrid"></div>
+      <div class="sentinel" id="catSentinel"></div>
+    </section>
+
+    <!-- STATS -->
+    <section class="view" id="view-stats">
+      <div class="hud-card">
+        <div class="card-title">VALUE BY TYPE</div>
+        <div id="statType" class="bars"></div>
+      </div>
+      <div class="hud-card">
+        <div class="card-title">VALUE BY RARITY</div>
+        <div id="statRarity" class="bars"></div>
+      </div>
+      <div class="hud-card">
+        <div class="card-title">TOP 10 MOST VALUABLE</div>
+        <div id="statTop" class="list"></div>
+      </div>
+      <div class="hud-card">
+        <div class="card-title">RAREST IN YOUR LOCKER</div>
+        <div class="card-sub">Shop items that have gone the longest without returning</div>
+        <div id="statRare" class="list"></div>
+      </div>
+      <div class="hud-card">
+        <div class="card-title">PRICE SOURCES</div>
+        <div id="statSrc" class="kv"></div>
+      </div>
+      <button class="btn yellow wide" type="button" id="shareBtn">SHARE MY LOCKER VALUE</button>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings">
+      <div class="hud-card">
+        <div class="card-title">REAL MONEY RATE</div>
+        <div class="seg col" id="rateSeg">
+          <button type="button" data-v="best">BEST RATE — 12,500 pack</button>
+          <button type="button" data-v="avg">AVERAGE OF ALL PACKS</button>
+          <button type="button" data-v="small">SMALLEST PACK — 800 pack</button>
+        </div>
+        <div class="card-sub">V-Bucks pack prices (USD). Edit if Epic changes them.</div>
+        <div id="packEditor" class="packs"></div>
+      </div>
+      <div class="hud-card">
+        <div class="card-title">VALUATION RULES</div>
+        <label class="toggle"><input type="checkbox" id="optNonShop"><span></span>Count Battle Pass / event / free items at their rarity estimate</label>
+        <label class="toggle"><input type="checkbox" id="optBundled"><span></span>Count Back Blings (usually bundled free with outfits)</label>
+        <button class="btn blue wide" type="button" id="editTableBtn">EDIT PRICE ESTIMATES</button>
+        <div id="tableEditor" class="table-editor hidden"></div>
+      </div>
+      <div class="hud-card">
+        <div class="card-title">BULK ADD</div>
+        <div class="card-sub">Paste item names — one per line or comma-separated.</div>
+        <textarea id="bulkText" rows="5" placeholder="Renegade Raider&#10;Skull Trooper&#10;Raider's Revenge"></textarea>
+        <select id="bulkType"><option value="">Any type</option></select>
+        <button class="btn yellow wide" type="button" id="bulkBtn">ADD TO LOCKER</button>
+        <div id="bulkResult" class="card-sub"></div>
+      </div>
+      <div class="hud-card">
+        <div class="card-title">BACKUP</div>
+        <div class="row2">
+          <button class="btn blue" type="button" id="exportBtn">EXPORT</button>
+          <label class="btn blue" for="importFile">IMPORT</label>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <div class="hud-card">
+        <div class="card-title">DATA</div>
+        <div class="card-sub" id="dataInfo">—</div>
+        <div class="row2">
+          <button class="btn blue" type="button" id="refreshBtn">REFRESH COSMETICS</button>
+          <button class="btn red" type="button" id="resetBtn">CLEAR LOCKER</button>
+        </div>
+        <div class="card-sub small">Cosmetic data &amp; Item Shop prices from Fortnite-API.com (unofficial, not endorsed by Epic Games). Values are estimates — Fortnite items can’t be resold.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button type="button" class="tab on" data-view="locker"><svg viewBox="0 0 24 24"><path d="M4 3h16v18H4zM12 3v18M9 11v2M15 11v2"/></svg><span>LOCKER</span></button>
+    <button type="button" class="tab" data-view="add"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg><span>ADD</span></button>
+    <button type="button" class="tab" data-view="stats"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>STATS</span></button>
+    <button type="button" class="tab" data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>SETTINGS</span></button>
+  </nav>
+
+  <div class="sheet-bg hidden" id="sheetBg"></div>
+  <div class="sheet hidden" id="sheet"></div>
+
+  <div class="loader" id="loader">
+    <div class="loader-inner">
+      <div class="bus"></div>
+      <div class="loader-title">DROPPING IN…</div>
+      <div class="loader-sub" id="loaderSub">Downloading every cosmetic</div>
+      <div class="bar"><div id="loaderBar"></div></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
